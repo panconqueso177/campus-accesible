@@ -12,7 +12,7 @@ function validarReporte(d) {
   if (!d.descripcion || String(d.descripcion).trim().length < 10) errores.descripcion = 'Descripción de al menos 10 caracteres';
   if (d.foto) {
     if (!TIPOS_FOTO.includes(d.foto.tipo)) errores.foto = 'La foto debe ser JPG o PNG';
-    else if (!(d.foto.bytes <= MAX_FOTO_BYTES)) errores.foto = 'La foto no puede superar 5 MB';
+    else if (!(d.foto.bytes < MAX_FOTO_BYTES)) errores.foto = 'La foto no puede superar 5 MB';
   }
   return errores;
 }
