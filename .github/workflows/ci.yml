@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feat/**', 'fix/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-y-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+      - name: Construir el proyecto
+        run: npm run build
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+
+      - name: Guardar información de la versión
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-info
+          path: dist/build-info.json
+
+  imagen-docker:
+    needs: test-y-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen (comprueba que el despliegue es reproducible)
+        run: docker build -t campus-accesible:${{ github.sha }} --build-arg APP_COMMIT=${{ github.sha }} .
+      - name: Humo (smoke test) del contenedor
+        run: |
+          docker run -d --name app -p 3000:3000 -e ADMIN_TOKEN=${{ secrets.ADMIN_TOKEN || 'token-ci-temporal' }} campus-accesible:${{ github.sha }}
+          sleep 3
+          curl --fail http://localhost:3000/health
+          curl --fail http://localhost:3000/version

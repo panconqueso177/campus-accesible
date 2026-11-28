@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Define ADMIN_TOKEN en tu .env}
