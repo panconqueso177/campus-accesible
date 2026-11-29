@@ -45,7 +45,13 @@ jobs:
         run: docker build -t campus-accesible:${{ github.sha }} --build-arg APP_COMMIT=${{ github.sha }} .
       - name: Humo (smoke test) del contenedor
         run: |
-          docker run -d --name app -p 3000:3000 -e ADMIN_TOKEN=${{ secrets.ADMIN_TOKEN || 'token-ci-temporal' }} campus-accesible:${{ github.sha }}
-          sleep 3
-          curl --fail http://localhost:3000/health
-          curl --fail http://localhost:3000/version
+          docker run -d --name app -p 3000:3000 -e ADMIN_TOKEN="${{ secrets.ADMIN_TOKEN || 'token-ci-temporal' }}" campus-accesible:${{ github.sha }}
+          for intento in $(seq 1 15); do
+            if curl --fail --silent http://localhost:3000/health; then
+              curl --fail http://localhost:3000/version
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
