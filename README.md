@@ -50,3 +50,19 @@ Nunca se suben valores a Git. `ADMIN_TOKEN` se define como variable de entorno (
 | HU-02 | CA-01 reporte con código y estado «Recibido» | `api.test.js` — recorrido principal |
 | HU-02 | CA-02 error por campo y foto JPG/PNG ≤ 5 MB | `validar.test.js`, `api.test.js` — caso de error |
 | HU-03 | CA-02 «no encontrado» sin filtrar datos | `api.test.js` — 404 |
+| HU-04 | CA-03 crítico en «Recibido» > 24 h marcado «Vencido» | `tdd-03-vencimiento.test.js` — `esVencido` |
+| HU-05 | CA-01 el estado solo avanza (RN-04) | `tdd-02-transiciones.test.js` — `puedeTransicionar` |
+| HU-05 | CA-02 nota de cierre ≥ 20 caracteres (RN-05) | `tdd-01-nota-cierre.test.js` — `validarNotaCierre` |
+
+## Reglas de dominio construidas con TDD
+`src/reglas.js` concentra tres reglas puras del dominio, cada una con su ciclo
+rojo → verde → refactorización documentado en `docs/evidencias-tdd/`:
+
+| Regla | Función | Ciclo | Evidencia |
+|---|---|---|---|
+| RN-05: nota de cierre ≥ 20 caracteres | `validarNotaCierre` | 1 | `01-rojo.txt`, `01-verde.txt`, `01-refactor.txt` |
+| RN-04: el estado solo avanza | `puedeTransicionar` | 2 | `02-rojo.txt`, `02-verde.txt`, `02-refactor.txt` |
+| RN-07 / CA-04.3: crítico > 24 h vencido | `esVencido` | 3 | `03-rojo.txt`, `03-verde.txt`, `03-refactor.txt` |
+
+La suite completa se ejecuta con `npm test` (22 pruebas) y el pipeline de
+GitHub Actions la corre antes de construir la imagen Docker.
